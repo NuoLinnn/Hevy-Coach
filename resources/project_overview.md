@@ -2,25 +2,25 @@
 
 A checklist for each module in `src/hevy_coach/`: what's done and what's left. `§`
 numbers refer to [SPEC.md](SPEC.md), and the layout is in
-[resources/modules.drawio](resources/modules.drawio).
+[resources/modules.drawio](modules.drawio).
 
-Status as of Nov 24: **18 tests pass, `ty check` is clean, and 11 functions are still
-stubs.**
+Status as of Nov 24: **92 unit tests pass, the system tests pass with my key, `ty
+check` is clean, and 5 functions are still stubs.**
 
 | Module | Layer | Status |
 |---|---|---|
-| [units.py](src/hevy_coach/units.py) | shared | ✅ done |
-| [models.py](src/hevy_coach/models.py) | shared | ✅ done |
-| [progression/base.py](src/hevy_coach/progression/base.py) | core | ✅ done |
-| [cli.py](src/hevy_coach/cli.py) | I/O | 🟡 parsing done, `plan` not wired |
-| [progression/rpe.py](src/hevy_coach/progression/rpe.py) | core | 🟡 `e1rm` done, table not entered |
-| [client.py](src/hevy_coach/client.py) | I/O | ⬜ stub |
-| [config.py](src/hevy_coach/config.py) | I/O | ⬜ stub |
-| [history.py](src/hevy_coach/history.py) | core | ⬜ stub |
-| [progression/bodybuilding.py](src/hevy_coach/progression/bodybuilding.py) | core | ⬜ stub |
-| [progression/powerlifting.py](src/hevy_coach/progression/powerlifting.py) | core | ⬜ stub |
-| [planner.py](src/hevy_coach/planner.py) | core | ⬜ stub |
-| [report.py](src/hevy_coach/report.py) | I/O | ⬜ stub |
+| [units.py](../src/hevy_coach/units.py) | shared | ✅ done |
+| [models.py](../src/hevy_coach/models.py) | shared | ✅ done |
+| [progression/base.py](../src/hevy_coach/progression/base.py) | core | ✅ done |
+| [cli.py](../src/hevy_coach/cli.py) | I/O | 🟡 parsing done, `plan` not wired |
+| [progression/rpe.py](../src/hevy_coach/progression/rpe.py) | core | ✅ done |
+| [client.py](../src/hevy_coach/client.py) | I/O | ✅ done (real PUT not yet tried) |
+| [config.py](../src/hevy_coach/config.py) | I/O | ✅ done |
+| [history.py](../src/hevy_coach/history.py) | core | ✅ done |
+| [progression/bodybuilding.py](../src/hevy_coach/progression/bodybuilding.py) | core | ⬜ stub |
+| [progression/powerlifting.py](../src/hevy_coach/progression/powerlifting.py) | core | ⬜ stub |
+| [planner.py](../src/hevy_coach/planner.py) | core | ⬜ stub |
+| [report.py](../src/hevy_coach/report.py) | I/O | ⬜ stub |
 
 Suggested order: **fixtures → client → history → config → rpe → bodybuilding →
 powerlifting → planner → report → cli**. Each step needs only the steps before it.
@@ -33,18 +33,34 @@ powerlifting → planner → report → cli**. Each step needs only the steps be
 - [x] `.gitignore` (ignores the personal `hevy-coach.toml`)
 - [x] `uv sync`, `uv build`, and the wheel contains every module + `py.typed`
 - [x] `ty check` is clean
-- [ ] `hevy-coach.example.toml` with both modes and an override, copied from SPEC §3
+- [x] `hevy-coach.example.toml` with both modes and an override, copied from SPEC §3
+      (a test checks that it loads)
 - [ ] Check the install from GitHub in a fresh folder:
       `uv pip install git+https://github.com/NuoLinnn/Hevy-Coach`
 
-## Fixtures (`tests/fixtures/`), needed before client and history
-- [x] Folder created
-- [ ] Record `GET /v1/routines` and `GET /v1/workouts` (at least 2 pages) from my
-      account with `curl`, and remove anything private
-- [ ] Hand-made workout histories for the rule tests: a bodybuilding plateau, a
-      progression, a powerlifting e1RM drop, a top set with no RPE
-- [ ] Compare the real field names with SPEC §6 and fix the spec where they differ
-      (**AI log:** record any difference as an AI mistake)
+## Tests and fixtures
+- [x] Split into `tests/unit/` (offline, the default) and `tests/system/` (real API,
+      `-m system`)
+- [x] Unit tests can't reach the network: an autouse `httpx_mock` fixture; checked by
+      a probe test that failed with "No response can be found"
+- [x] Synthetic API fixtures: `routines_page1`, `workouts_page1`, `workouts_page2`
+      (every weight a whole 5 lb; see `tests/fixtures/README.md`)
+- [x] `tests/factories.py`: `ws`, `sets`, `warmup`, `session`, `workout` builders in lb
+- [x] `tests/unit/test_fixtures.py`: checks the fixtures themselves
+- [x] System tests: live routines and workouts have every key the fixtures use, newest
+      first, pages don't overlap, a bad key is rejected
+- [x] `scripts/record_fixtures.py`: GET only; replaces ids and blanks notes
+- [x] Ran `scripts/record_fixtures.py` with my key (Nov 24)
+- [x] Ran `uv run pytest -m system` with my key: passes. Every key the fixtures use
+      exists in the live GET responses
+- [ ] Compare `recorded/` with the synthetic files by hand (values, set types, nulls,
+      anything the live data has that the fixtures don't)
+- [ ] Fix the fixtures and SPEC §6 where the real API differs (**AI log:** record it as
+      an AI mistake)
+- [ ] Decide whether to commit `recorded/`: it's cleaned, but check it by eye first
+- [ ] Rule-test histories (plateau, progression, e1RM drop, no RPE): write them in the
+      rule tests using `tests/factories.py`
+- [ ] System test for the CLI dry run (currently skipped until `cli.py` is done)
 
 ## `units.py`: kg↔lb and plate rounding (§5) ✅
 - [x] `kg_to_lb` rounds to 0.1 lb
@@ -67,41 +83,57 @@ powerlifting → planner → report → cli**. Each step needs only the steps be
 
 ## `client.py`: Hevy API (§6)
 - [x] `HevyAPIError`, constructor with an injectable `httpx.Client`
-- [ ] `get_routines()`: read pages until `page_count`; parse into `Routine`
-- [ ] `get_workouts(limit)`: newest first, stop once `limit` is reached
-- [ ] Parse JSON into models, converting kg → lb **here only**
-- [ ] `put_routine()`: send back every `raw` field, change only the working sets'
-      `weight_kg`/`reps`, converting lb → kg
-- [ ] Errors: 401/403 → "check HEVY_API_KEY … Hevy Pro"; 429 → retry once; missing
-      field → "unexpected response"
-- [ ] Tests (`pytest-httpx`): pagination, every error case, the PUT body keeps the
-      `raw` fields and holds kg
+- [x] `get_routines()`: read pages until `page_count`; parse into `Routine`
+- [x] `get_workouts(limit)`: newest first, stop once `limit` is reached
+- [x] Parse JSON into models, converting kg → lb **here only**; an unknown set type or
+      a missing field → "unexpected response"
+- [x] `put_routine()`: send back every `raw` field except the server-owned ones (`id`,
+      `index`, `created_at`, `updated_at`); an unchanged set is sent back exactly as
+      Hevy gave it; changed sets are converted lb → kg
+- [x] Errors: 401/403 → "check HEVY_API_KEY … Hevy Pro"; 429 → retry once after 2 s;
+      timeout; network; other HTTP errors name the status
+- [x] Tests: 16 in `tests/unit/test_client.py`, all passing; `xfail` marks removed
+- [ ] **Try a real PUT** on a throwaway copy of a routine (not my real one): does
+      Hevy accept the body? Are `folder_id`, `rest_seconds` and `superset_id` kept?
+      Which fields does it reject? Then confirm `READ_ONLY_KEYS`
+- [ ] Add a system test for `get_routines`/`get_workouts` through `HevyClient`, not
+      only raw httpx
 
 ## `history.py`: recent sessions (§7)
-- [ ] `recent_sessions()`: match on `exercise_template_id` across all workouts,
+- [x] `recent_sessions()`: match on `exercise_template_id` across all workouts,
       newest first, drop warm-ups, skip sessions left empty, respect `lookback`
-- [ ] Tests: each of those behaviors
+- [x] Tests: 7 in `tests/unit/test_history.py`, all passing; `xfail` removed. One test
+      runs the fixture workouts through `HevyClient` → `recent_sessions`
 
 ## `config.py`: TOML loading (§3)
 - [x] `ConfigError`, `load_config` signature
-- [ ] Read with `tomllib`; a missing file or invalid TOML → `ConfigError`
-- [ ] Resolve settings in order: exercise override → routine → `[defaults]` → built-in
-- [ ] A per-exercise override can switch the mode
-- [ ] Validate every value against the §3.1 table; an unknown key, an unknown mode, or
-      a missing required key → `ConfigError` naming the key
-- [ ] Default `backoff_reps` to `target_reps`
-- [ ] Tests: override order, mode switch, each kind of error
+- [x] Read with `tomllib`; a missing file or invalid TOML → `ConfigError`
+- [x] Resolve settings in order: exercise override → routine → `[defaults]` → built-in
+- [x] A per-exercise override can switch the mode (keys for the old mode are not
+      inherited; shared keys are)
+- [x] Validate every value against the §3.1 table; an unknown key or section, an
+      unknown mode, a key for the other mode, or a missing required key →
+      `ConfigError` naming the key and where it is
+- [x] Default `backoff_reps` to `target_reps`; whole numbers become floats where
+      the setting is a float
+- [x] Tests: 30 in `tests/unit/test_config.py`: the example file, precedence,
+      defaults, mode switch, and 21 error cases
 
 ## `progression/base.py`: Rule protocol (§8) ✅
 - [x] Generic `Rule[S]` protocol with `next(current, history, settings)`
 
 ## `progression/rpe.py`: RPE table (§8.2)
 - [x] `e1rm()` = weight / `rpe_percent`
-- [ ] **Check every table value against the published RTS chart first** (the AI wrote
-      them from memory)
-- [ ] `rpe_percent()`: look up by effective reps = reps + (10 − RPE); `ValueError`
-      outside reps 1–8 / RPE 7–10
-- [ ] Tests: hand-checked rows, out-of-range inputs
+- [x] Table replaced with the RTS chart I supplied, cited from LiftVault (in `rpe.py`
+      and SPEC §8.2); the AI's from-memory values were dropped
+- [x] `rpe_percent()`: 2-D lookup, reps 1–11 × RPE 7–10; a half RPE averages the two
+      rows around it; `ValueError` outside the table
+- [x] `target_reps` in the config widened from 1–8 to 1–11 to match the table
+- [x] Tests: 16 in `tests/unit/test_rpe.py`: chart cells, half RPEs, a check that rows
+      fall and columns rise (catches typos), out of range, `e1rm`
+- [ ] Compare `RPE_TABLE` with the LiftVault page cell by cell (the 74% for both
+      4 and 5 reps @ 7 looks odd; check it's in the source)
+- [ ] Cite the source in the README
 
 ## `progression/bodybuilding.py`: double progression (§8.1)
 - [ ] Session score (top weight, total reps at that weight) and stall detection

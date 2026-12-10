@@ -136,7 +136,7 @@ at any level, that is a configuration error.
 | `increment_lb` | bb | float | 5 | > 0 |
 | `stall_sessions` | bb | int | 3 | ≥ 1 |
 | `deload_pct` | both | float | 10 | 0 < x < 50 |
-| `target_reps` | pl | int | none (required) | 1–8 |
+| `target_reps` | pl | int | none (required) | 1–11 (the RPE table) |
 | `target_rpe` | pl | float | none (required) | 7–10, in steps of 0.5 |
 | `backoff_drop_pct` | pl | float | 10 | 0 ≤ x < 50 |
 | `backoff_reps` | pl | int | `target_reps` | ≥ 1 |
@@ -144,6 +144,21 @@ at any level, that is a configuration error.
 
 Unknown keys are a configuration error, so that a typo such as `rep_mx` is not silently
 ignored. An exercise in the routine with no override uses the routine's settings.
+
+Mode-specific keys (bb / pl in the table):
+
+- In a routine or exercise section, a key for the *other* mode is an error, for
+  example `target_reps` in a bodybuilding routine.
+- `[defaults]` may hold keys for either mode. Each exercise uses only the keys for its
+  own mode.
+- When an exercise override switches the mode, it does not inherit the routine's keys
+  for the old mode. It still inherits the shared keys (`plate_increment_lb`,
+  `lookback_sessions`, `deload_pct`).
+- `mode` itself may be set in `[defaults]`.
+
+Every error names where it is, for example
+`routines."Push A".exercises."Curl": rep_min must be >= 1, got 0`. A copy of the
+example above is in `hevy-coach.example.toml`, and a test checks that it loads.
 
 ## 4. Data model
 
@@ -258,7 +273,14 @@ Errors are all raised as `HevyAPIError(message)`:
 
 `put_routine` sends every routine field back unchanged (title, notes, folder, rest times,
 superset ids) and changes only the `weight_kg` and `reps` of working sets. Because the
-API's PUT replaces the whole routine, leaving out a field would erase it.
+API's PUT replaces the whole routine, leaving out a field would erase it. The exceptions
+are the server-owned fields `id`, `index`, `created_at` and `updated_at`
+(`READ_ONLY_KEYS`), which are dropped. A set the plan did not change is sent back with
+Hevy's own `weight_kg`, not one converted to lb and back.
+
+Timeouts and network failures are also raised as `HevyAPIError` (`timed out`,
+`network error: <exception>`). So are an unknown set type (`unexpected response`) and
+any other HTTP error status (the message names the status).
 
 > **To confirm before the client is finished:** check the exact field names and the PUT
 > schema against the official API docs (`https://api.hevyapp.com/docs`) and against
@@ -321,25 +343,24 @@ one is the top set. In the routine, the first working set is the top set and the
 remaining working sets are back-off sets.
 
 ```python
-def rpe_percent(reps: int, rpe: float) -> float   # fraction of 1RM, e.g. 0.863
+def rpe_percent(reps: int, rpe: float) -> float   # fraction of 1RM, e.g. 0.82
 def e1rm(weight_lb: float, reps: int, rpe: float) -> float  # weight / rpe_percent
 ```
 
-`rpe_percent` uses the table below. It is indexed by **effective reps** = `reps + (10 −
-rpe)`, so for example 3 @ RPE 8 is read at index 5. It is defined for reps 1–8 and RPE
-7–10 in steps of 0.5. Anything outside that range raises `ValueError`.
+`rpe_percent` uses the RTS RPE to %1RM chart below, taken from
+[LiftVault's RTS General Intermediate program](https://liftvault.com/programs/powerlifting/rts-general-intermediate-program-spreadsheet/).
 
-| eff. reps | 1 | 1.5 | 2 | 2.5 | 3 | 3.5 | 4 | 4.5 | 5 | 5.5 | 6 |
+| RPE \ reps | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| % 1RM | 100.0 | 97.8 | 95.5 | 93.9 | 92.2 | 90.7 | 89.2 | 87.8 | 86.3 | 85.0 | 83.7 |
+| 7 | 88 | 82 | 80 | 74 | 74 | 68 | 66 | 64 | 62 | 60 | 58 |
+| 8 | 91 | 88 | 82 | 80 | 77 | 71 | 68 | 66 | 64 | 62 | 60 |
+| 9 | 95 | 91 | 89 | 82 | 80 | 74 | 71 | 68 | 66 | 64 | 62 |
+| 10 | 100 | 95 | 92 | 88 | 82 | 80 | 74 | 71 | 68 | 66 | 64 |
 
-| eff. reps | 6.5 | 7 | 7.5 | 8 | 8.5 | 9 | 9.5 | 10 | 10.5 | 11 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| % 1RM | 82.4 | 81.1 | 79.9 | 78.6 | 77.4 | 76.2 | 75.1 | 73.9 | 72.3 | 70.7 |
-
-> These values come from the widely used RTS (Reactive Training Systems) RPE chart. I
-> will check every value against the published chart before `rpe.py` is written, and
-> cite the source in the README.
+- It is defined for reps 1–11 and RPE 7–10 in steps of 0.5. Anything else raises
+  `ValueError`.
+- The chart has only whole RPEs, so a half RPE (7.5, 8.5, 9.5) uses the average of the
+  two rows around it. For example, 3 @ 8.5 = (82 + 89) / 2 = 85.5%.
 
 The rules for each exercise, checked in this order:
 
@@ -356,8 +377,8 @@ The rules for each exercise, checked in this order:
    reps = `backoff_reps`. The top set gets reps = `target_reps` and RPE =
    `target_rpe`.
 
-Example: a top set of 315 lb × 3 @ RPE 8 → `E = 315 / 0.863 = 365.0`. A target of
-3 @ 8 → `365.0 × 0.863 = 315.0` → 315 lb. Back-offs at −10% → 283.5 → 285 lb.
+Example: a top set of 315 lb × 3 @ RPE 8 → `E = 315 / 0.82 = 384.1`. A target of
+3 @ 8 → `384.1 × 0.82 = 315.0` → 315 lb. Back-offs at −10% → 283.5 → 285 lb.
 
 ## 9. Planner (`planner.py`)
 
@@ -388,8 +409,17 @@ tests/
 
 ## 11. Tests
 
-`uv run pytest` runs the whole suite offline. HTTP is mocked with `pytest-httpx`, and
-the fixtures are API responses recorded from my account, with the API key removed.
+The tests are in two groups:
+
+- **Unit tests** (`tests/unit/`) run with `uv run pytest`, fully offline. Every unit
+  test runs with `httpx` mocked by `pytest-httpx` (an autouse fixture in
+  `tests/unit/conftest.py`), so a request a test did not register fails instead of
+  reaching the network. The API data comes from JSON fixtures in
+  `tests/fixtures/api/`. Rule histories are built with `tests/factories.py`.
+- **System tests** (`tests/system/`) run only with `uv run pytest -m system` and need
+  `HEVY_API_KEY`. They call the real API with GET requests only, and check that the
+  live responses still have every field the fixtures rely on. They never write to the
+  account.
 
 | Area | Must show |
 |---|---|

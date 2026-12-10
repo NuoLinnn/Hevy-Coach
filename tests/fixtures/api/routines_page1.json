@@ -1,0 +1,80 @@
+{
+  "page": 1,
+  "page_count": 1,
+  "routines": [
+    {
+      "id": "routine-push-a",
+      "title": "Push A",
+      "folder_id": null,
+      "updated_at": "2026-11-10T12:00:00Z",
+      "created_at": "2026-09-01T12:00:00Z",
+      "exercises": [
+        {
+          "index": 0,
+          "title": "Bench Press (Barbell)",
+          "rest_seconds": 180,
+          "notes": "",
+          "exercise_template_id": "TPL-BENCH",
+          "superset_id": null,
+          "sets": [
+            {"index": 0, "type": "warmup", "weight_kg": 61.2349, "reps": 10, "distance_meters": null, "duration_seconds": null, "custom_metric": null},
+            {"index": 1, "type": "normal", "weight_kg": 83.9146, "reps": 10, "distance_meters": null, "duration_seconds": null, "custom_metric": null},
+            {"index": 2, "type": "normal", "weight_kg": 83.9146, "reps": 10, "distance_meters": null, "duration_seconds": null, "custom_metric": null},
+            {"index": 3, "type": "normal", "weight_kg": 83.9146, "reps": 10, "distance_meters": null, "duration_seconds": null, "custom_metric": null}
+          ]
+        },
+        {
+          "index": 1,
+          "title": "Incline Bench Press (Dumbbell)",
+          "rest_seconds": 120,
+          "notes": "",
+          "exercise_template_id": "TPL-INCLINE-DB",
+          "superset_id": null,
+          "sets": [
+            {"index": 0, "type": "normal", "weight_kg": 27.2155, "reps": 12, "distance_meters": null, "duration_seconds": null, "custom_metric": null},
+            {"index": 1, "type": "normal", "weight_kg": 27.2155, "reps": 12, "distance_meters": null, "duration_seconds": null, "custom_metric": null},
+            {"index": 2, "type": "normal", "weight_kg": 27.2155, "reps": 12, "distance_meters": null, "duration_seconds": null, "custom_metric": null}
+          ]
+        },
+        {
+          "index": 2,
+          "title": "Lateral Raise (Dumbbell)",
+          "rest_seconds": 60,
+          "notes": "no history in the workout fixtures on purpose",
+          "exercise_template_id": "TPL-LATERAL",
+          "superset_id": null,
+          "sets": [
+            {"index": 0, "type": "normal", "weight_kg": 9.0718, "reps": 15, "distance_meters": null, "duration_seconds": null, "custom_metric": null},
+            {"index": 1, "type": "normal", "weight_kg": 9.0718, "reps": 15, "distance_meters": null, "duration_seconds": null, "custom_metric": null},
+            {"index": 2, "type": "normal", "weight_kg": 9.0718, "reps": 15, "distance_meters": null, "duration_seconds": null, "custom_metric": null}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "routine-squat-day",
+      "title": "Squat Day",
+      "folder_id": null,
+      "updated_at": "2026-11-10T12:00:00Z",
+      "created_at": "2026-09-01T12:00:00Z",
+      "exercises": [
+        {
+          "index": 0,
+          "title": "Squat (Barbell)",
+          "rest_seconds": 240,
+          "notes": "",
+          "exercise_template_id": "TPL-SQUAT",
+          "superset_id": null,
+          "sets": [
+            {"index": 0, "type": "warmup", "weight_kg": 61.2349, "reps": 5, "distance_meters": null, "duration_seconds": null, "custom_metric": null},
+            {"index": 1, "type": "warmup", "weight_kg": 102.0582, "reps": 3, "distance_meters": null, "duration_seconds": null, "custom_metric": null},
+            {"index": 2, "type": "normal", "weight_kg": 142.8815, "reps": 3, "distance_meters": null, "duration_seconds": null, "custom_metric": null},
+            {"index": 3, "type": "normal", "weight_kg": 129.2737, "reps": 3, "distance_meters": null, "duration_seconds": null, "custom_metric": null},
+            {"index": 4, "type": "normal", "weight_kg": 129.2737, "reps": 3, "distance_meters": null, "duration_seconds": null, "custom_metric": null},
+            {"index": 5, "type": "normal", "weight_kg": 129.2737, "reps": 3, "distance_meters": null, "duration_seconds": null, "custom_metric": null}
+          ]
+        }
+      ]
+    }
+  ]
+}

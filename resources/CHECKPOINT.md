@@ -8,8 +8,8 @@ Repository: https://github.com/NuoLinnn/Hevy-Coach
 | Requirement | Status | Where |
 |---|---|---|
 | SPEC.md | done | [SPEC.md](SPEC.md) |
-| The package installs | done: `uv sync` and `uv build` work; `hevy-coach --version` runs | [pyproject.toml](pyproject.toml) |
-| The first tests run | 18 pass, 0 fail; `ty check` is clean | [tests/](tests/) |
+| The package installs | done: `uv sync` and `uv build` work; `hevy-coach --version` runs | [pyproject.toml](../pyproject.toml) |
+| The first tests run | 18 pass, 0 fail; `ty check` is clean | [tests/](../tests/) |
 
 To check it:
 
@@ -28,7 +28,7 @@ uv run hevy-coach plan --help
 - **Typed stubs** (signature and docstring, body raises `NotImplementedError`): `config`,
   `client`, `history`, `planner`, `report`, `progression/bodybuilding`,
   `progression/powerlifting`, `progression/rpe`. The module layout follows
-  [resources/modules.drawio](resources/modules.drawio).
+  [resources/modules.drawio](modules.drawio).
 
 ## What has changed since the proposal, and why
 

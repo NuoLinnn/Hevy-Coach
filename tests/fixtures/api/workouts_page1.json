@@ -1,0 +1,107 @@
+{
+  "page": 1,
+  "page_count": 2,
+  "workouts": [
+    {
+      "id": "workout-4",
+      "title": "Push A",
+      "routine_id": "routine-push-a",
+      "description": "",
+      "start_time": "2026-11-21T18:00:00Z",
+      "end_time": "2026-11-21T19:10:00Z",
+      "updated_at": "2026-11-21T19:10:00Z",
+      "created_at": "2026-11-21T19:10:00Z",
+      "exercises": [
+        {
+          "index": 0,
+          "title": "Bench Press (Barbell)",
+          "notes": "",
+          "exercise_template_id": "TPL-BENCH",
+          "superset_id": null,
+          "sets": [
+            {"index": 0, "type": "warmup", "weight_kg": 61.2349, "reps": 10, "distance_meters": null, "duration_seconds": null, "rpe": null, "custom_metric": null},
+            {"index": 1, "type": "normal", "weight_kg": 83.9146, "reps": 10, "distance_meters": null, "duration_seconds": null, "rpe": null, "custom_metric": null},
+            {"index": 2, "type": "normal", "weight_kg": 83.9146, "reps": 10, "distance_meters": null, "duration_seconds": null, "rpe": null, "custom_metric": null},
+            {"index": 3, "type": "normal", "weight_kg": 83.9146, "reps": 9, "distance_meters": null, "duration_seconds": null, "rpe": null, "custom_metric": null}
+          ]
+        },
+        {
+          "index": 1,
+          "title": "Incline Bench Press (Dumbbell)",
+          "notes": "",
+          "exercise_template_id": "TPL-INCLINE-DB",
+          "superset_id": null,
+          "sets": [
+            {"index": 0, "type": "normal", "weight_kg": 27.2155, "reps": 12, "distance_meters": null, "duration_seconds": null, "rpe": null, "custom_metric": null},
+            {"index": 1, "type": "normal", "weight_kg": 27.2155, "reps": 12, "distance_meters": null, "duration_seconds": null, "rpe": null, "custom_metric": null},
+            {"index": 2, "type": "normal", "weight_kg": 27.2155, "reps": 12, "distance_meters": null, "duration_seconds": null, "rpe": null, "custom_metric": null}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "workout-3",
+      "title": "Squat Day",
+      "routine_id": "routine-squat-day",
+      "description": "",
+      "start_time": "2026-11-19T18:00:00Z",
+      "end_time": "2026-11-19T19:20:00Z",
+      "updated_at": "2026-11-19T19:20:00Z",
+      "created_at": "2026-11-19T19:20:00Z",
+      "exercises": [
+        {
+          "index": 0,
+          "title": "Squat (Barbell)",
+          "notes": "",
+          "exercise_template_id": "TPL-SQUAT",
+          "superset_id": null,
+          "sets": [
+            {"index": 0, "type": "warmup", "weight_kg": 61.2349, "reps": 5, "distance_meters": null, "duration_seconds": null, "rpe": null, "custom_metric": null},
+            {"index": 1, "type": "warmup", "weight_kg": 102.0582, "reps": 3, "distance_meters": null, "duration_seconds": null, "rpe": null, "custom_metric": null},
+            {"index": 2, "type": "normal", "weight_kg": 142.8815, "reps": 3, "distance_meters": null, "duration_seconds": null, "rpe": 8, "custom_metric": null},
+            {"index": 3, "type": "normal", "weight_kg": 129.2737, "reps": 3, "distance_meters": null, "duration_seconds": null, "rpe": null, "custom_metric": null},
+            {"index": 4, "type": "normal", "weight_kg": 129.2737, "reps": 3, "distance_meters": null, "duration_seconds": null, "rpe": null, "custom_metric": null},
+            {"index": 5, "type": "normal", "weight_kg": 129.2737, "reps": 3, "distance_meters": null, "duration_seconds": null, "rpe": null, "custom_metric": null}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "workout-2",
+      "title": "Push A",
+      "routine_id": "routine-push-a",
+      "description": "",
+      "start_time": "2026-11-17T18:00:00Z",
+      "end_time": "2026-11-17T19:05:00Z",
+      "updated_at": "2026-11-17T19:05:00Z",
+      "created_at": "2026-11-17T19:05:00Z",
+      "exercises": [
+        {
+          "index": 0,
+          "title": "Bench Press (Barbell)",
+          "notes": "",
+          "exercise_template_id": "TPL-BENCH",
+          "superset_id": null,
+          "sets": [
+            {"index": 0, "type": "warmup", "weight_kg": 61.2349, "reps": 10, "distance_meters": null, "duration_seconds": null, "rpe": null, "custom_metric": null},
+            {"index": 1, "type": "normal", "weight_kg": 83.9146, "reps": 10, "distance_meters": null, "duration_seconds": null, "rpe": null, "custom_metric": null},
+            {"index": 2, "type": "normal", "weight_kg": 83.9146, "reps": 9, "distance_meters": null, "duration_seconds": null, "rpe": null, "custom_metric": null},
+            {"index": 3, "type": "normal", "weight_kg": 83.9146, "reps": 9, "distance_meters": null, "duration_seconds": null, "rpe": null, "custom_metric": null}
+          ]
+        },
+        {
+          "index": 1,
+          "title": "Incline Bench Press (Dumbbell)",
+          "notes": "",
+          "exercise_template_id": "TPL-INCLINE-DB",
+          "superset_id": null,
+          "sets": [
+            {"index": 0, "type": "normal", "weight_kg": 27.2155, "reps": 12, "distance_meters": null, "duration_seconds": null, "rpe": null, "custom_metric": null},
+            {"index": 1, "type": "normal", "weight_kg": 27.2155, "reps": 11, "distance_meters": null, "duration_seconds": null, "rpe": null, "custom_metric": null},
+            {"index": 2, "type": "normal", "weight_kg": 27.2155, "reps": 10, "distance_meters": null, "duration_seconds": null, "rpe": null, "custom_metric": null}
+          ]
+        }
+      ]
+    }
+  ]
+}

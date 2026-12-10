@@ -28,4 +28,9 @@ packages = ["src/hevy_coach"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra"
+# System tests call the real Hevy API, so they only run when asked for:
+#   uv run pytest -m system
+addopts = "-ra -m 'not system'"
+markers = [
+    "system: calls the real Hevy API (needs HEVY_API_KEY); never run by default",
+]

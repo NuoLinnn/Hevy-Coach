@@ -1,0 +1,35 @@
+# Example hevy-coach configuration. Copy it to hevy-coach.toml and edit it.
+# Every weight is in lb. Exercise names must match Hevy exactly. See SPEC §3.
+
+[defaults]
+plate_increment_lb = 5      # every planned weight is rounded to a multiple of this
+lookback_sessions = 6       # how many recent sessions of each exercise to read
+
+[routines."Push A"]
+mode = "bodybuilding"
+rep_min = 8
+rep_max = 12
+increment_lb = 5
+stall_sessions = 3
+deload_pct = 10
+
+[routines."Push A".exercises."Lateral Raise (Dumbbell)"]
+rep_min = 12                # per-exercise override; any key may be overridden
+rep_max = 15
+
+[routines."Squat Day"]
+mode = "powerlifting"
+target_reps = 3
+target_rpe = 8
+backoff_drop_pct = 10
+backoff_reps = 3
+drop_sessions = 2
+deload_pct = 10
+
+[routines."Squat Day".exercises."Leg Extension (Machine)"]
+mode = "bodybuilding"       # an override may also switch the mode
+rep_min = 10
+rep_max = 15
+increment_lb = 5
+stall_sessions = 3
+deload_pct = 10
