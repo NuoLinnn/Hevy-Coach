@@ -5,12 +5,14 @@ response. If Hevy renames a field, these tests fail even though the unit tests p
 GET only: nothing here writes to the account.
 """
 
+import os
 from datetime import datetime
 from typing import Any
 
 import httpx
 import pytest
 
+from hevy_coach.cli import main
 from hevy_coach.client import BASE_URL
 from tests.conftest import load_api_fixture
 
@@ -75,7 +77,18 @@ def test_bad_key_is_rejected(api_key: str) -> None:
     assert response.status_code in (401, 403)
 
 
-@pytest.mark.skip(reason="cli plan not implemented yet")
-def test_cli_dry_run_on_my_account() -> None:
-    """TODO: run `hevy-coach plan --routine <a real routine>` without --apply and
-    check that it exits 0 and prints DRY RUN. Never test --apply here."""
+def test_cli_dry_run_on_my_account(
+    api_key: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """`hevy-coach plan` without --apply against my real account. Never --apply here.
+
+    Needs HEVY_COACH_ROUTINE (a routine title) and HEVY_COACH_CONFIG (my config file).
+    """
+    routine = os.environ.get("HEVY_COACH_ROUTINE")
+    config = os.environ.get("HEVY_COACH_CONFIG")
+    if not routine or not config:
+        pytest.skip("set HEVY_COACH_ROUTINE and HEVY_COACH_CONFIG to run")
+    code = main(["plan", "--routine", routine, "--config", config])
+    out, err = capsys.readouterr()
+    assert code == 0, err
+    assert out.splitlines()[0].endswith("DRY RUN: nothing sent")

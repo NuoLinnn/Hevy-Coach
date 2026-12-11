@@ -80,6 +80,16 @@ warning: Cable Fly: no sessions found in the last 6 workouts; left unchanged
 and back-off sets are shown separately (`1 × 3 @ 365 lb, 3 × 3 @ 330 lb`). With
 `--apply`, the header reads `APPLIED` and is printed only after the API accepts the PUT.
 
+Details of the output:
+- Equal sets next to each other are grouped, so any mix of sets shows correctly.
+- The mode in the header comes from the exercises. A routine with an override in the
+  other mode shows both, for example `(powerlifting + bodybuilding)`.
+- Every warning line is `warning: <exercise>: <warning>; left unchanged`, so the rules'
+  warnings do not include the exercise name.
+- `plan` reads the newest 30 workouts (`WORKOUTS_TO_FETCH`, three pages). Each exercise
+  then uses its newest `lookback_sessions` sessions from those.
+- The exact expected output for the fixture routines is in `tests/golden/`.
+
 ## 3. Configuration file
 
 The file is TOML. Every weight is in lb. Exercises are identified by their Hevy title,
@@ -315,26 +325,36 @@ and a warning `no sessions found in the last <lookback> workouts`.
 
 ### 8.1 Bodybuilding (`bodybuilding.py`)
 
-Let `w` be the current routine weight and `t` the current target reps (taken from the
-first working set of `current`). Let `S` be the newest session.
+**Only the heaviest set is compared.** The heaviest set of a list of sets is the one
+with the highest weight; on a tie, the earlier one (`heaviest` in `progression/base.py`,
+also used by powerlifting).
+
+- Let `w` and `t` be the weight and reps of the **routine's** heaviest working set.
+- Let `T` be the heaviest set of the newest session `S`.
+- Lighter back-off sets play no part in the decision.
 
 A session's **score** is the pair `(top weight, total reps of the working sets at that
 weight)`, compared in order: weight first, then reps. A session is a **stall** if its
 score is not greater than the score of the session before it.
 
-The rules are checked in this order. The first one that applies wins:
+The rules are checked in this order. The first one that applies wins. Each one changes
+**every** working set by the same step, so back-off sets keep their gap below the top
+set:
 
 1. **Deload.** If the newest `stall_sessions` sessions are all stalls (this needs
-   `stall_sessions + 1` sessions of history): weight = `round_to_plate(w × (1 −
-   deload_pct/100))`, reps = `rep_min`. Reason: `deload after N stalls`.
-2. **Top of range.** If every working set in `S` has `reps ≥ rep_max` and
-   `weight ≥ w`: weight = `round_to_plate(w + increment_lb)`, reps = `rep_min`.
-   Reason: `top of range`.
-3. **Add a rep.** If every working set in `S` has `reps ≥ t` and `weight ≥ w`: weight
-   = `w`, reps = `min(t + 1, rep_max)`. Reason: `+1 rep`.
+   `stall_sessions + 1` sessions of history): each weight becomes
+   `round_to_plate(weight × (1 − deload_pct/100))`, and all reps = `rep_min`. Reason:
+   `deload after N stalls`.
+2. **Top of range.** If `T` has `reps ≥ rep_max` and `weight ≥ w`: each weight becomes
+   `round_to_plate(weight + increment_lb)`, and all reps = `rep_min`. Reason:
+   `top of range`. Example: 8 @ 200 / 190 / 180 → 8 @ 205 / 195 / 185.
+3. **Add a rep.** If `T` has `reps ≥ t` and `weight ≥ w`: weights stay the same, and
+   each set's reps become `min(reps + 1, rep_max)`. Reason: `+1 rep`.
 4. **Otherwise** nothing changes. Reason: `no change`.
 
-All working sets in the result have the same weight and reps.
+A set with no weight keeps no weight. If the routine has no set with both a weight and
+a rep target (a bodyweight exercise), the exercise is left unchanged, with the warning
+`no weight or rep target in the routine`.
 
 ### 8.2 Powerlifting (`powerlifting.py`, `rpe.py`)
 
@@ -365,8 +385,8 @@ def e1rm(weight_lb: float, reps: int, rpe: float) -> float  # weight / rpe_perce
 The rules for each exercise, checked in this order:
 
 1. **No RPE.** If the top set of `S` has no RPE, or its reps/RPE are outside the table:
-   return unchanged, reason `no change`, warning `<exercise>: top set has no RPE logged`
-   (or `outside RPE table`).
+   return unchanged, reason `no change`, warning `top set has no RPE logged` (or
+   `outside RPE table`). The report puts the exercise name in front (§2.3).
 2. Compute `E` = the e1RM of the top set of each session that has a usable RPE.
 3. **Deload.** If the newest `drop_sessions` values of `E` are each strictly lower than
    the value before them: top weight = `round_to_plate(E[0] × rpe_percent(target_reps,
@@ -376,6 +396,10 @@ The rules for each exercise, checked in this order:
 5. **Back-off sets:** weight = `round_to_plate(top × (1 − backoff_drop_pct/100))`,
    reps = `backoff_reps`. The top set gets reps = `target_reps` and RPE =
    `target_rpe`.
+
+Two more cases leave the exercise unchanged with a warning: a newest top set with no
+weight or reps (`top set has no weight or reps`), and a routine with no sets (`no sets
+in the routine`).
 
 Example: a top set of 315 lb × 3 @ RPE 8 → `E = 315 / 0.82 = 384.1`. A target of
 3 @ 8 → `384.1 × 0.82 = 315.0` → 315 lb. Back-offs at −10% → 283.5 → 285 lb.

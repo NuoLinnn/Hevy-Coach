@@ -1,0 +1,7 @@
+Routine: Push A (bodybuilding)                                         DRY RUN: nothing sent
+Exercise                        Mode          Before           After            Why
+Bench Press (Barbell)           bodybuilding  3 × 10 @ 185 lb  3 × 11 @ 185 lb  +1 rep
+Incline Bench Press (Dumbbell)  bodybuilding  3 × 12 @ 60 lb   3 × 8 @ 65 lb    top of range
+Lateral Raise (Dumbbell)        bodybuilding  3 × 15 @ 20 lb   3 × 15 @ 20 lb   no change
+
+warning: Lateral Raise (Dumbbell): no sessions found in the last 6 workouts; left unchanged
