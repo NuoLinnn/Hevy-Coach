@@ -400,6 +400,21 @@ Entries marked **TODO (me)** still need my own note on what I checked by hand.
 - **Me, final checks:** `uv run pytest`, `uv run ty check`, and the live system tests
   (`HEVY_COACH_ROUTINE="Push v3" ... uv run pytest -m system`) all passed.
 
+### Dec 11: demo video script
+- **Used for:** `resources/DEMO_SCRIPT.md`, a timed script for the ≤6-minute video. It
+  covers the program running live (config, dry run, `--apply`, the result in Hevy),
+  the tests (unit, ty, system), and three pieces of code with what they do and why:
+  `round_to_plate`, the heaviest-set rule, and `EXERCISE_READ_ONLY_KEYS`. It also adds
+  a video-link placeholder at the top of REPORT.md.
+- **Checked:**
+  - The line numbers the script points to, using grep on the current code.
+  - The test counts (159 unit, 6 system).
+  - The two numbers it quotes: `round(26.5) == 26` in Python, and the AI's RPE table
+    gave 365 lb vs the chart's 384 lb.
+- **Not checked:** what my live dry run will show on the day. The script says to
+  rehearse it and pick the routine with the most progression.
+- **Changed / rejected:** **TODO (me)**
+
 <!-- New entries go above this line, newest last. Keep each one short:
 ### <date>: <task>
 - **Used for:** ...

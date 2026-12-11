@@ -2,7 +2,7 @@
 
 EC602 Design by Software, Fall 2026 · Track 2 · Nuo Lin (solo)
 Repository: https://github.com/NuoLinnn/Hevy-Coach · Spec: [resources/SPEC.md](resources/SPEC.md)
-
+**Demonstration video:** https://www.youtube.com/watch?v=eaPzxzIKCi8
 ## 1. What I built
 
 `hevy-coach` is a Python command-line tool for lifters who log workouts in Hevy (Pro
