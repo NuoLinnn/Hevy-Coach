@@ -24,7 +24,7 @@ from typing import Any
 
 import httpx
 
-from hevy_coach.client import BASE_URL, PAGE_SIZE, READ_ONLY_KEYS
+from hevy_coach.client import BASE_URL, EXERCISE_READ_ONLY_KEYS, PAGE_SIZE, READ_ONLY_KEYS
 from hevy_coach.units import kg_to_lb
 
 
@@ -43,7 +43,7 @@ def to_fixed_rep_routine(routine: Mapping[str, Any], title: str) -> dict[str, An
     body["title"] = title
     body["exercises"] = [
         {
-            **{k: v for k, v in ex.items() if k not in READ_ONLY_KEYS},
+            **{k: v for k, v in ex.items() if k not in EXERCISE_READ_ONLY_KEYS},
             "sets": [fixed_rep_set(s) for s in ex["sets"]],
         }
         for ex in routine["exercises"]
@@ -51,10 +51,11 @@ def to_fixed_rep_routine(routine: Mapping[str, Any], title: str) -> dict[str, An
     return {"routine": body}
 
 
-def describe(body: Mapping[str, Any]) -> list[str]:
-    """One line per exercise: its working sets as reps @ lb, and any set left with no target."""
+def describe(source: Mapping[str, Any], body: Mapping[str, Any]) -> list[str]:
+    """One line per exercise: its working sets as reps @ lb, and any set left with no target.
+    Names come from the source routine, because the body has no exercise titles."""
     lines = []
-    for ex in body["routine"]["exercises"]:
+    for src, ex in zip(source["exercises"], body["routine"]["exercises"], strict=True):
         working = [s for s in ex["sets"] if s["type"] != "warmup"]
         sets = ", ".join(
             f"{'?' if s.get('reps') is None else s['reps']} @ "
@@ -63,7 +64,7 @@ def describe(body: Mapping[str, Any]) -> list[str]:
         )
         missing = sum(1 for s in working if s.get("reps") is None)
         warn = f"   !! {missing} set(s) still have no rep target" if missing else ""
-        lines.append(f"  {ex['title']}: {sets}{warn}")
+        lines.append(f"  {src['title']}: {sets}{warn}")
     return lines
 
 
@@ -118,7 +119,7 @@ def main() -> int:
 
         for (source, target), body in zip(args.copy, bodies, strict=True):
             print(f"{source!r} -> {target!r}")
-            print("\n".join(describe(body)))
+            print("\n".join(describe(by_title[source], body)))
             if not args.create:
                 continue
             response = http.post("/v1/routines", json=body)

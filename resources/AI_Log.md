@@ -40,6 +40,14 @@ Entries marked **TODO (me)** still need my own note on what I checked by hand.
     exists in the live API, not that the fixtures cover every key the live API sends.
   - Found by: drafting my own `hevy-coach.toml` and dry-running it offline against my
     recorded responses.
+- **Nov 24 → Dec 11: write bodies sent the exercise `title`.** The AI's PUT body (and
+  later the POST body in `make_fixed_rep_routines.py`) sent each exercise back
+  "unchanged", including `title`. Hevy rejects that: `HTTP 400: Unrecognized key(s)
+  in object: 'title'` (once per exercise).
+  - The mocked unit tests passed, because the mock accepts any body.
+  - `--apply` would have failed the same way.
+  - Found by: my first real `--create`. Nothing was created, because the script stops
+    at the first error.
 - **Nov 19: Hevy API schema from memory.** The endpoint names, field names (such as
   `weight_kg` and `page_count`) and the PUT body format were written without reading the
   docs. **TODO (me):** check against https://api.hevyapp.com/docs and a recorded
@@ -366,6 +374,22 @@ Entries marked **TODO (me)** still need my own note on what I checked by hand.
   - Offline on my v3 routines and recorded workouts, most exercises now progress, and
     spot-checks by hand were correct.
 - **Changed / rejected:** see above. **TODO (me):** anything else.
+
+### Dec 11: HTTP 400 on the first real routine write
+- **Me:** ran `make_fixed_rep_routines.py --create`, and Hevy answered `HTTP 400:
+  Unrecognized key(s) in object: 'title'` (7 times, one per exercise of Push v3).
+- **Fix:** a new `EXERCISE_READ_ONLY_KEYS` in `client.py` (`READ_ONLY_KEYS` +
+  `title`) is used for exercises in both the PUT body (`--apply`) and the script's
+  POST body. The script's summary now takes exercise names from the source routine.
+  SPEC §6 and §12 are updated.
+- **Checked:**
+  - New tests: the PUT and POST bodies have no exercise `title`, and the routine keeps
+    its own `title`.
+  - Full suite: 159 passed. `ty check` is clean.
+  - Offline dry run of the script still prints correctly.
+- **Me, after the fix:** re-ran `--create`, and it succeeded: Push v3, Pull v3 and Legs
+  v3 now exist in Hevy. So the POST body is confirmed. The PUT body (`--apply`) uses
+  the same exercise rule but is still unconfirmed live.
 
 <!-- New entries go above this line, newest last. Keep each one short:
 ### <date>: <task>

@@ -285,8 +285,11 @@ Errors are all raised as `HevyAPIError(message)`:
 superset ids) and changes only the `weight_kg` and `reps` of working sets. Because the
 API's PUT replaces the whole routine, leaving out a field would erase it. The exceptions
 are the server-owned fields `id`, `index`, `created_at` and `updated_at`
-(`READ_ONLY_KEYS`), which are dropped. A set the plan did not change is sent back with
-Hevy's own `weight_kg`, not one converted to lb and back.
+(`READ_ONLY_KEYS`), which are dropped. Each exercise's `title` is also dropped
+(`EXERCISE_READ_ONLY_KEYS`): Hevy sends it on GET but rejects it on write with
+`HTTP 400: Unrecognized key(s) in object: 'title'`, which was found on a real
+`POST /v1/routines`. A set the plan did not change is sent back with Hevy's own
+`weight_kg`, not one converted to lb and back.
 
 Timeouts and network failures are also raised as `HevyAPIError` (`timed out`,
 `network error: <exception>`). So are an unknown set type (`unexpected response`) and
@@ -459,7 +462,9 @@ Also required: `ty check` is clean, and every public function has type annotatio
 
 ## 12. Open questions
 
-- The exact Hevy routine PUT schema (§6), to be confirmed with recorded fixtures.
+- The exact Hevy routine PUT schema (§6). A real POST showed that exercise `title` must
+  be dropped. Whether PUT accepts everything else (e.g. `folder_id`) is still
+  unconfirmed.
 - Whether Hevy stores `weight_kg` at full precision. If it does not, §5's round trip is
   instead tested against what Hevy actually returns.
 - Bodyweight and assisted exercises (`weight_lb` is None): planned behavior is "left

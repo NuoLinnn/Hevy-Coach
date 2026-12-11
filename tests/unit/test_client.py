@@ -156,6 +156,15 @@ def test_put_drops_read_only_keys(httpx_mock: HTTPXMock) -> None:
     assert "index" not in body["exercises"][0]["sets"][0]
 
 
+def test_put_exercises_have_no_title(httpx_mock: HTTPXMock) -> None:
+    # Hevy rejects it: "Unrecognized key(s) in object: 'title'" (HTTP 400)
+    body = put_body_after_no_changes(httpx_mock)
+    assert body["title"] == "Push A"  # the routine keeps its title
+    for ex in body["exercises"]:
+        assert "title" not in ex
+        assert ex["exercise_template_id"].startswith("TPL-")
+
+
 def test_timeout_is_an_api_error(httpx_mock: HTTPXMock) -> None:
     httpx_mock.add_exception(httpx.ReadTimeout("slow"), url=ROUTINES_URL)
     with pytest.raises(HevyAPIError, match="timed out"):

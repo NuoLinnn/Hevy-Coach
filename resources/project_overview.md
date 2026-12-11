@@ -217,8 +217,9 @@ powerlifting → planner → report → cli**. Each step needs only the steps be
       set of my recorded v2 routines gets a target"
 - [x] Offline check: converted v3 routines + my recorded workouts → no rep-target
       warnings left; config points at Push v3 / Pull v3 / Legs v3
-- [ ] **Run the script with `--create`** (the POST body is unverified against the real
-      API, like the PUT)
+- [x] Ran the script with `--create`. The first try was HTTP 400 (exercise `title` not
+      allowed on write); fixed in the script and in `--apply`'s PUT body. The re-run
+      created Push v3, Pull v3 and Legs v3 (Dec 11)
 - [x] Back-off sets: bodybuilding now judges only the heaviest set and shifts every set
       together (SPEC §8.1). Offline on my v3 routines, most exercises now progress
       (e.g. Lat Pulldown 8 → 9 @ 200/190/180)

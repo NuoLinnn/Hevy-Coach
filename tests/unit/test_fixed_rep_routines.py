@@ -66,6 +66,16 @@ def test_server_owned_keys_are_dropped() -> None:
     assert all("index" not in s for s in body["exercises"][0]["sets"])
 
 
+def test_exercises_have_no_title() -> None:
+    # Hevy rejects it: "Unrecognized key(s) in object: 'title'" (HTTP 400)
+    assert all("title" not in ex for ex in converted()["exercises"])
+
+
+def test_summary_names_exercises_from_the_source() -> None:
+    body = script.to_fixed_rep_routine(ROUTINE, "Pull v3")
+    assert script.describe(ROUTINE, body) == ["  Lat Pulldown (Cable): 8 @ 200 lb, 9 @ 200 lb, 12 @ 200 lb"]
+
+
 def test_the_original_routine_is_not_changed() -> None:
     before = copy.deepcopy(ROUTINE)
     converted()
@@ -77,7 +87,7 @@ def test_no_target_at_all_stays_none_and_is_reported() -> None:
     routine["exercises"][0]["sets"] = [{**RANGE_SET, "rep_range": None}]
     body = script.to_fixed_rep_routine(routine, "X")
     assert body["routine"]["exercises"][0]["sets"][0]["reps"] is None
-    assert "no rep target" in script.describe(body)[0]
+    assert "no rep target" in script.describe(routine, body)[0]
 
 
 def test_my_recorded_v2_routines_all_get_targets() -> None:

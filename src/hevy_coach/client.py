@@ -24,6 +24,10 @@ RETRY_DELAY_S = 2
 # Fields the server owns. They are dropped from the PUT body; everything else in
 # `raw` is sent back unchanged. (To confirm against the real PUT, SPEC §12.)
 READ_ONLY_KEYS = frozenset({"id", "index", "created_at", "updated_at"})
+# An exercise in a write body is identified by exercise_template_id only. Hevy sends
+# its title in GET responses but rejects it on write: "Unrecognized key(s) in object:
+# 'title'" (HTTP 400 from POST /v1/routines, Dec 11).
+EXERCISE_READ_ONLY_KEYS = READ_ONLY_KEYS | {"title"}
 
 SET_TYPES: frozenset[str] = frozenset(get_args(SetType))
 
@@ -111,7 +115,7 @@ def _routine_body(routine: Routine) -> dict[str, Any]:
     exercises = []
     for ex in routine.exercises:
         raw_sets = list(ex.raw.get("sets", []))
-        ex_body = _without_read_only(ex.raw)
+        ex_body = {k: v for k, v in ex.raw.items() if k not in EXERCISE_READ_ONLY_KEYS}
         ex_body["sets"] = [_set_body(s, raw_sets, i) for i, s in enumerate(ex.sets)]
         exercises.append(ex_body)
     body = _without_read_only(routine.raw)
