@@ -47,10 +47,16 @@ The core does no I/O, so most tests need no mocks at all. The plan is in
 
 These are honest gaps. They are also tracked in `resources/project_overview.md`.
 
-- **A live `--apply` has not been confirmed.** The PUT body (which fields to send back,
-  and which server-owned fields to drop) was built from my reading of the API. It is
-  tested only against a mock. **TODO (you):** if you try it on a throwaway copy of a
-  routine before submitting, replace this line with the result.
+- **Done after the demo, on my real account (Dec 11):**
+  - `--apply` works live.
+  - The first real write (creating fixed-rep copies of my routines) failed with
+    `HTTP 400: Unrecognized key(s) in object: 'title'`, because the write bodies sent
+    each exercise's title back. The mocked tests could not catch this. After the fix,
+    the copies were created and `--apply` updated one of them correctly.
+  - Two more problems surfaced on real data and were fixed:
+    - my routines used Hevy rep ranges, so I made fixed-rep copies with a new script;
+    - back-off sets blocked progression, so bodybuilding now judges only the heaviest
+      set.
 - I have not yet compared the recorded real responses with the synthetic fixtures by
   hand. The system tests do confirm that every field the fixtures use exists in the
   live API.

@@ -5,8 +5,10 @@ numbers refer to [SPEC.md](SPEC.md), and the layout is in
 [resources/modules.drawio](modules.drawio).
 
 Status as of Dec 9: **every module is implemented. 144 unit tests pass, `ty check` is
-clean, and `hevy-coach plan` runs end to end on the fixtures (golden files).** Still
-to do: a real `--apply` on a throwaway routine, and REPORT.md.
+clean, and `hevy-coach plan` runs end to end on the fixtures (golden files).** Since
+Dec 11 it also works live on my account: the v3 routines were created, and `--apply`
+updated Push v3. REPORT.md is written. What's left is optional (see the open items
+below).
 
 | Module | Layer | Status |
 |---|---|---|
@@ -97,9 +99,8 @@ powerlifting → planner → report → cli**. Each step needs only the steps be
 - [x] Errors: 401/403 → "check HEVY_API_KEY … Hevy Pro"; 429 → retry once after 2 s;
       timeout; network; other HTTP errors name the status
 - [x] Tests: 16 in `tests/unit/test_client.py`, all passing; `xfail` marks removed
-- [ ] **Try a real PUT** on a throwaway copy of a routine (not my real one): does
-      Hevy accept the body? Are `folder_id`, `rest_seconds` and `superset_id` kept?
-      Which fields does it reject? Then confirm `READ_ONLY_KEYS`
+- [x] **Real PUT** on Push v3 (a copy): accepted after dropping exercise `title`
+      (`EXERCISE_READ_ONLY_KEYS`), Dec 11
 - [ ] Add a system test for `get_routines`/`get_workouts` through `HevyClient`, not
       only raw httpx
 
@@ -202,7 +203,7 @@ powerlifting → planner → report → cli**. Each step needs only the steps be
       PUT with 65 lb in kg; a failed PUT prints nothing and exits 2; every exit code;
       the key is never printed
 - [x] Ran the installed `hevy-coach` command: no key → exit 2, unknown routine → exit 3
-- [ ] **Try `--apply` once on a throwaway copy of a routine in Hevy** (not my real one)
+- [x] `--apply` on Push v3 in Hevy: worked (Dec 11)
 
 ---
 

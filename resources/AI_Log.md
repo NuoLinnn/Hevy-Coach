@@ -391,6 +391,13 @@ Entries marked **TODO (me)** still need my own note on what I checked by hand.
   v3 now exist in Hevy. So the POST body is confirmed. The PUT body (`--apply`) uses
   the same exercise rule but is still unconfirmed live.
 
+### Dec 11: live `--apply`
+- **Me:** ran `hevy-coach plan --routine "Push v3" --apply`. It worked, so the PUT body
+  is now confirmed live, alongside the POST.
+- **Used for:** updating REPORT.md ("what is left undone" now describes what was found
+  and fixed on real data), SPEC §12 (the PUT question is resolved) and the overview.
+- **Checked by the AI:** nothing new. This entry records my result.
+
 <!-- New entries go above this line, newest last. Keep each one short:
 ### <date>: <task>
 - **Used for:** ...

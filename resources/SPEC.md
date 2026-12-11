@@ -462,9 +462,10 @@ Also required: `ty check` is clean, and every public function has type annotatio
 
 ## 12. Open questions
 
-- The exact Hevy routine PUT schema (§6). A real POST showed that exercise `title` must
-  be dropped. Whether PUT accepts everything else (e.g. `folder_id`) is still
-  unconfirmed.
+- ~~The exact Hevy routine PUT schema (§6).~~ **Resolved Dec 11:** a real POST showed
+  that exercise `title` must be dropped, and after that fix both a real POST
+  (`make_fixed_rep_routines.py --create`) and a real PUT (`hevy-coach plan --apply`)
+  were accepted.
 - Whether Hevy stores `weight_kg` at full precision. If it does not, §5's round trip is
   instead tested against what Hevy actually returns.
 - Bodyweight and assisted exercises (`weight_lb` is None): planned behavior is "left
