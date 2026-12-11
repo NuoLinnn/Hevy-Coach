@@ -397,6 +397,8 @@ Entries marked **TODO (me)** still need my own note on what I checked by hand.
 - **Used for:** updating REPORT.md ("what is left undone" now describes what was found
   and fixed on real data), SPEC §12 (the PUT question is resolved) and the overview.
 - **Checked by the AI:** nothing new. This entry records my result.
+- **Me, final checks:** `uv run pytest`, `uv run ty check`, and the live system tests
+  (`HEVY_COACH_ROUTINE="Push v3" ... uv run pytest -m system`) all passed.
 
 <!-- New entries go above this line, newest last. Keep each one short:
 ### <date>: <task>
